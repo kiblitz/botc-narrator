@@ -904,8 +904,10 @@ impl<'a> Write<'a> {
     }
 
     /// Good wins when no demon lives (unless the game has none, see
-    /// `character::Def::demonless`); evil wins when two players remain;
-    /// unless an ability vetoes the win (`character::Def::vetoes_win`).
+    /// `character::Def::demonless`); evil wins when two players remain, or
+    /// when every living player is evil (good can no longer nominate the
+    /// demon: the storyteller declares evil the winner, per the official
+    /// storyteller advice); unless an ability vetoes the win (`character::Def::vetoes_win`).
     /// Inside a [`Write::simultaneously`] scope it waits for the scope's end.
     pub fn check_win(&mut self) {
         if self.state.winner().is_some() || self.open_scopes > 0 {
@@ -913,7 +915,13 @@ impl<'a> Write<'a> {
         }
         let winner = if !self.state.demonless() && !self.state.demon_alive() {
             character::Alignment::Good
-        } else if self.state.alive_ids().len() <= 2 {
+        } else if self.state.alive_ids().len() <= 2
+            || self
+                .state
+                .alive_ids()
+                .iter()
+                .all(|id| self.state.is_evil(id))
+        {
             character::Alignment::Evil
         } else {
             return;

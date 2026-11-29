@@ -83,8 +83,8 @@ impl character::Def for Def {
         }
     }
 
-    /// With no good player left, evil wins; with one left, the storyteller
-    /// may declare evil the winner.
+    /// With one good player left, the storyteller may declare evil the
+    /// winner (with none left, `ctx::Write::check_win` already has).
     fn on_death(
         &self,
         ctx: &mut ctx::Write<'_>,
@@ -102,8 +102,8 @@ impl character::Def for Def {
 }
 
 /// Good cannot win once only one good player lives ("the Storyteller may
-/// declare that evil wins"), and with none left evil has won. Acts once, through
-/// the Legion's voice.
+/// declare that evil wins"); with none left `ctx::Write::check_win` ends the
+/// game for every script. Acts once, through the Legion's voice.
 fn offer_evil_win(ctx: &mut ctx::Write<'_>, me: &player::Id) {
     let state = ctx.state();
     if state.winner().is_some() || voice(state).as_ref() != Some(me) {
@@ -114,9 +114,8 @@ fn offer_evil_win(ctx: &mut ctx::Write<'_>, me: &player::Id) {
         .iter()
         .filter(|p| !state.is_evil(p))
         .count();
-    if good_alive == 0
-        || good_alive == 1
-            && ability::storyteller_agrees(&mut ctx.read(), me, &Def, "declare evil the winner?")
+    if good_alive == 1
+        && ability::storyteller_agrees(&mut ctx.read(), me, &Def, "declare evil the winner?")
     {
         ctx.win(character::Alignment::Evil);
     }

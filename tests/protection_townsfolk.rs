@@ -1058,6 +1058,50 @@ fn atheist_setups_have_no_evil_and_the_game_needs_no_demon() {
     assert_eq!(g.state.winner(), None, "no Demon is not a good win");
 }
 
+/// Soak: Atheist games ran to the day limit with nobody ever dying at night,
+/// which also told the town there was no Demon. The Storyteller can break the
+/// game rules: each night* they may kill anyone, even once the Atheist is dead.
+#[test]
+fn the_storyteller_may_kill_at_night_in_an_atheist_game() {
+    let mut g = game(&[
+        ("Atheist", &characters::atheist::Def),
+        ("Chef", &characters::chef::Def),
+        ("Monk", &characters::monk::Def),
+        ("Saint", &characters::saint::Def),
+        ("Empath", &characters::empath::Def),
+    ]);
+    // Yes, a player dies: the Atheist (option 0), then the Chef next night.
+    g.picks(&[&[1], &[0], &[1], &[0]]).run(|ctx| {
+        for night in 2..=4 {
+            ctx.advance_phase();
+            ctx.advance_phase();
+            narrator::run_order(ctx, &[&characters::atheist::Def], night);
+        }
+    });
+    expect![[r#"
+        * === Day 1 ===
+        * === Night 2 ===
+          storyteller [1 of 2 options] Atheist Atheist: does a player die tonight?: Yes
+          storyteller [1 of 5 options] Atheist Atheist: who dies tonight?: Atheist
+        * Atheist dies (Ability { by: Id("Atheist") })
+        * === Day 2 ===
+        * === Night 3 ===
+          storyteller [1 of 2 options] Atheist Atheist: does a player die tonight?: Yes
+          storyteller [1 of 4 options] Atheist Atheist: who dies tonight?: Chef
+        * Chef dies (Ability { by: Id("Atheist") })
+        * === Day 3 ===
+        * === Night 4 ===
+          storyteller [1 of 2 options] Atheist Atheist: does a player die tonight?: No
+        --- grimoire ---
+        Atheist: Atheist [dead]
+        Chef: Chef [dead]
+        Monk: Monk
+        Saint: Saint
+        Empath: Empath
+    "#]]
+    .assert_eq(&g.transcript());
+}
+
 /// The Atheist has no day action: the town nominates the Storyteller.
 #[test]
 fn the_atheist_has_no_day_action() {
