@@ -190,18 +190,25 @@ async fn guessing_codes_is_stopped_and_seats_take_few_phones() {
         common::connect(&base, &room, "Ada", &tokens[1]).await,
         common::connect(&base, &room, "Ada", &tokens[1]).await,
     ];
+    // Wait for the refusal rather than a fixed time: a loaded machine is slow.
+    let refused = || {
+        extra
+            .iter()
+            .filter(|p| {
+                p.errors
+                    .lock()
+                    .unwrap()
+                    .iter()
+                    .any(|e| e.contains("Too many phones"))
+            })
+            .count()
+    };
+    let deadline = time::Instant::now() + time::Duration::from_secs(5);
+    while refused() == 0 && time::Instant::now() < deadline {
+        tokio::time::sleep(time::Duration::from_millis(50)).await;
+    }
     tokio::time::sleep(time::Duration::from_millis(300)).await;
-    let refused = extra
-        .iter()
-        .filter(|p| {
-            p.errors
-                .lock()
-                .unwrap()
-                .iter()
-                .any(|e| e.contains("Too many phones"))
-        })
-        .count();
-    assert_eq!(refused, 1);
+    assert_eq!(refused(), 1);
     // One client's wrong room codes run out, then even a right one waits;
     // other clients, and phones that already have a seat, are unaffected.
     let http = common::http();

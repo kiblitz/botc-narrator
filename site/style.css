@@ -20,6 +20,10 @@ body {
   font: 14px/1.4 system-ui, sans-serif;
   background: var(--bg);
   color: var(--text);
+  /* The header may wrap; main takes whatever height is left below it. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
 }
 
 header {
@@ -51,17 +55,21 @@ button:hover { border-color: var(--gold); }
 main {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 380px;
+  grid-template-rows: minmax(0, 1fr);
   gap: 1rem;
   padding: 1rem 1.25rem;
-  height: calc(100vh - 62px);
+  flex: 1 1 0;
+  min-height: 0;
 }
 
-#table-area { display: flex; flex-direction: column; min-height: 0; }
+/* Sized by the grid, so the board can fit its height whatever the header's. */
+#table-area { display: flex; flex-direction: column; min-height: 0; container-type: size; }
 
 #board {
   position: relative;
-  /* A circle that fits both the column width and the viewport height. */
-  width: min(100%, calc(100vh - 230px));
+  /* A circle that fits the column, leaving room for the caption and stepper;
+     never so small that 15 seats overlap. */
+  width: min(100%, max(270px, calc(100cqh - 136px)));
   aspect-ratio: 1;
   flex: none;
   border-radius: 50%;
@@ -184,8 +192,10 @@ li.future { opacity: 0.35; }
 @media (max-aspect-ratio: 1/1), (max-width: 1000px) {
   main {
     grid-template-columns: minmax(0, 1fr);
-    height: auto;
+    grid-template-rows: none;
+    flex: none;
   }
+  #table-area { container-type: normal; }
   #board { width: min(100%, max(320px, calc(100vh - 420px))); }
   aside { flex-direction: row; min-height: 360px; max-height: 50vh; }
   aside section { flex: 1; }
