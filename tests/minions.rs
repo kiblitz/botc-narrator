@@ -179,7 +179,7 @@ fn boomdandy_game() -> common::Game {
 fn executed_boomdandy_explodes_and_the_table_points() {
     let mut g = boomdandy_game();
     // The storyteller keeps the Poisoner and Fortune Teller with the Imp;
-    // most fingers point at the Fortune Teller: two remain, evil wins.
+    // most fingers point at the Fortune Teller: only evil remain, evil wins.
     g.picks(&[&[0, 1]])
         .answers(&[
             &["Teller"],
@@ -208,8 +208,8 @@ fn executed_boomdandy_explodes_and_the_table_points() {
           Empath? Who do you point at? => Teller
           Monk? Who do you point at? => Imp
         * Teller dies (Ability { by: Id("Boom") })
-        * Boom dies (Execution)
         * Evil wins!
+        * Boom dies (Execution)
         --- grimoire ---
         Boom: Boomdandy [dead]
         Imp: Imp

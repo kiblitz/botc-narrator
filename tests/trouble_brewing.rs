@@ -8,6 +8,7 @@ use botc_narrator::characters::{
     poisoner, ravenkeeper, saint, scarlet_woman, slayer, soldier, spy, undertaker, virgin,
     washerwoman,
 };
+use botc_narrator::event;
 use botc_narrator::game;
 use botc_narrator::narrator;
 
@@ -654,6 +655,26 @@ fn evil_wins_when_two_players_remain() {
         ctx.advance_phase();
     });
     g.answers(&[&["Chef"]]).run(night);
+    assert_eq!(g.state.winner(), Some(character::Alignment::Evil));
+}
+
+#[test]
+fn evil_wins_when_only_evil_players_remain() {
+    // Soak: games with three evil players left alive (Pukka, Mastermind,
+    // Devil's Advocate) ran to the day limit; good can no longer nominate the
+    // demon, so the storyteller declares evil the winner.
+    let mut g = common::Game::new(&[
+        ("Imp", &imp::Def),
+        ("Poisoner", &poisoner::Def),
+        ("Baron", &baron::Def),
+        ("Chef", &chef::Def),
+        ("Empath", &empath::Def),
+    ]);
+    g.run(|ctx| {
+        ctx.kill(&p("Chef"), event::Cause::Execution);
+        assert_eq!(ctx.state().winner(), None);
+        ctx.kill(&p("Empath"), event::Cause::Execution);
+    });
     assert_eq!(g.state.winner(), Some(character::Alignment::Evil));
 }
 
