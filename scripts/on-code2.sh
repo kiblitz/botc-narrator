@@ -20,7 +20,7 @@ if ! "${ssh[@]}" "$host" "mkdir -p ~/$base/src" 2>/dev/null; then
 fi
 # Git-listed files (data/ is tracked game data), minus build outputs and secrets.
 git -C "$root" ls-files -z --cached --others --exclude-standard |
-  grep -zv -E '(^|/)(target|node_modules|dist|__pycache__|test-results|playwright-report)(/|$)|^(production|deploy|tls|\.env|\.env\.local)(/|$)|\.(db|sqlite3?)(-wal|-shm|-journal)?$' |
+  grep -zv -E '(^|/)(target|node_modules|dist|__pycache__|test-results|playwright-report)(/|$)|^(production|tls|\.env|\.env\.local)(/|$)|\.(db|sqlite3?)(-wal|-shm|-journal)?$' |
   rsync -a --delete-missing-args --from0 --files-from=- -e "${ssh[*]}" "$root/" "$host:$base/src/"
 command="$(printf '%q ' "$@")"
 exec "${ssh[@]}" "$host" "cd ~/$base/src && CARGO_TARGET_DIR=~/$base/target exec $command"
